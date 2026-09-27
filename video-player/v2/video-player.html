@@ -164,6 +164,32 @@
                     <input type="number" id="filterMaxScaled" class="form-control" step="1" placeholder="Max">
                   </div>
                 </div>
+                <div>
+                  <label class="form-label" for="filterUploadDateMode">Upload date</label>
+                  <select id="filterUploadDateMode" class="form-select">
+                    <option value="range">Date range</option>
+                    <option value="age">Age in days</option>
+                  </select>
+                  <div id="uploadDateRangeControls" class="range-row mt-2">
+                    <input type="date" id="filterUploadDateFrom" class="form-control" aria-label="Upload date from">
+                    <span>to</span>
+                    <input type="date" id="filterUploadDateTo" class="form-control" aria-label="Upload date to">
+                  </div>
+                  <div id="uploadDateAgeControls" class="range-row mt-2" hidden>
+                    <input type="number" id="filterMinAgeDays" class="form-control" min="0" step="1" placeholder="Minimum age" aria-label="Minimum age in days">
+                    <span>to</span>
+                    <input type="number" id="filterMaxAgeDays" class="form-control" min="0" step="1" placeholder="Maximum age" aria-label="Maximum age in days">
+                  </div>
+                  <div id="filterUploadDateValidation" class="filter-validation" aria-live="polite"></div>
+                </div>
+                <div>
+                  <label class="form-label" for="filterMembersOnly">Members only</label>
+                  <select id="filterMembersOnly" class="form-select">
+                    <option value="either">Either</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                  </select>
+                </div>
               </div>
             </div>
           </section>
@@ -190,6 +216,8 @@
           <option value="durationDesc">Duration ↓</option>
           <option value="titleAsc">Title A-Z</option>
           <option value="channelAsc">Channel A-Z</option>
+          <option value="uploadDateDesc">Upload date — newest first</option>
+          <option value="uploadDateAsc">Upload date — oldest first</option>
         </select>
         <div class="btn-group btn-group-sm view-toggle" role="group" aria-label="Display mode">
           <button id="gridMode" class="btn btn-app active" type="button" aria-pressed="true">Grid</button>

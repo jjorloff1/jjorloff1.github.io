@@ -39,8 +39,20 @@
     soloAlwaysShowProfileIds: [],
     showExcluded: false,
     showExcludedOnly: false,
-    filterChannel: []
+    filterChannel: [],
+    filterUploadDateMode: 'range',
+    filterUploadDateFrom: '',
+    filterUploadDateTo: '',
+    filterMinAgeDays: '',
+    filterMaxAgeDays: '',
+    filterMembersOnly: 'either',
+    sortVideos: 'rawAsc'
   };
+
+  const VALID_SORTS = new Set([
+    'rawAsc', 'rawDesc', 'scaledAsc', 'scaledDesc', 'durationAsc', 'durationDesc',
+    'titleAsc', 'channelAsc', 'uploadDateDesc', 'uploadDateAsc'
+  ]);
 
   let _render = null;
   let _isPlayed = () => false;
@@ -66,6 +78,54 @@
 
   function getEl(id) {
     return document.getElementById(id);
+  }
+
+  function normalizedSort(value) {
+    return VALID_SORTS.has(value) ? value : 'rawAsc';
+  }
+
+  function localDateString(date = new Date()) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  function calendarDayNumber(dateString) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateString || ''))) return null;
+    const [year, month, day] = dateString.split('-').map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+    return Math.floor(date.getTime() / 86400000);
+  }
+
+  function getDateFilterState(now = new Date()) {
+    const mode = getEl('filterUploadDateMode')?.value === 'age' ? 'age' : 'range';
+    const from = getEl('filterUploadDateFrom')?.value || '';
+    const to = getEl('filterUploadDateTo')?.value || '';
+    const minAgeText = getEl('filterMinAgeDays')?.value?.trim() || '';
+    const maxAgeText = getEl('filterMaxAgeDays')?.value?.trim() || '';
+    const wholeDays = (value) => /^\d+$/.test(value) ? Number(value) : null;
+    let error = '';
+    if (mode === 'range' && from && to && from > to) error = 'Upload date From must be on or before To.';
+    const minAge = wholeDays(minAgeText);
+    const maxAge = wholeDays(maxAgeText);
+    if (mode === 'age' && ((minAgeText && minAge == null) || (maxAgeText && maxAge == null))) {
+      error = 'Age limits must be nonnegative whole days.';
+    } else if (mode === 'age' && minAge != null && maxAge != null && minAge > maxAge) {
+      error = 'Minimum age must not exceed maximum age.';
+    }
+    return { mode, from, to, minAge, maxAge, error, today: localDateString(now) };
+  }
+
+  function updateDateFilterUI() {
+    const mode = getEl('filterUploadDateMode')?.value === 'age' ? 'age' : 'range';
+    const range = getEl('uploadDateRangeControls');
+    const age = getEl('uploadDateAgeControls');
+    if (range) range.hidden = mode !== 'range';
+    if (age) age.hidden = mode !== 'age';
+    const validation = getEl('filterUploadDateValidation');
+    if (validation) validation.textContent = getDateFilterState().error;
   }
 
   function uniqueProfileIds(profileIds) {
@@ -134,6 +194,11 @@
         String(a).localeCompare(String(b))
       );
     }
+    f.filterUploadDateMode = f.filterUploadDateMode === 'age' ? 'age' : 'range';
+    f.filterMembersOnly = ['either', 'yes', 'no'].includes(f.filterMembersOnly)
+      ? f.filterMembersOnly
+      : 'either';
+    f.sortVideos = normalizedSort(f.sortVideos);
     return f;
   }
 
@@ -157,7 +222,14 @@
       filterMaxScaled: 'value',
       hidePlayed: 'checked',
       showExcluded: 'checked',
-      showExcludedOnly: 'checked'
+      showExcludedOnly: 'checked',
+      filterUploadDateMode: 'value',
+      filterUploadDateFrom: 'value',
+      filterUploadDateTo: 'value',
+      filterMinAgeDays: 'value',
+      filterMaxAgeDays: 'value',
+      filterMembersOnly: 'value',
+      sortVideos: 'value'
     };
 
     const filters = {};
@@ -235,7 +307,14 @@
       filterMaxScaled: 'value',
       hidePlayed: 'checked',
       showExcluded: 'checked',
-      showExcludedOnly: 'checked'
+      showExcludedOnly: 'checked',
+      filterUploadDateMode: 'value',
+      filterUploadDateFrom: 'value',
+      filterUploadDateTo: 'value',
+      filterMinAgeDays: 'value',
+      filterMaxAgeDays: 'value',
+      filterMembersOnly: 'value',
+      sortVideos: 'value'
     };
 
     Object.entries(map).forEach(([id, prop]) => {
@@ -253,6 +332,9 @@
     }
 
     applySoloRuleProfileIdsToUI(f);
+    const sort = getEl('sortVideos');
+    if (sort) sort.value = normalizedSort(f.sortVideos);
+    updateDateFilterUI();
   }
 
   function loadCurrentFiltersFromStorage() {
@@ -269,12 +351,17 @@
 
   function restore() {
     const saved = loadCurrentFiltersFromStorage();
+    // Older current-state records predate sort ownership. Preserve their toolbar preference.
+    if (!Object.prototype.hasOwnProperty.call(safeJsonParse(localStorage.getItem(CURRENT_FILTERS_KEY) || '{}', {}), 'sortVideos')) {
+      saved.sortVideos = normalizedSort(localStorage.getItem('videoPlayerV2Sort'));
+    }
     applyFiltersToUI(saved);
     updateFilterSetStatus();
   }
 
   function clear() {
-    applyFiltersToUI(DEFAULTS);
+    // Clear has always left the toolbar choice alone; sort now lives in this snapshot too.
+    applyFiltersToUI({ ...DEFAULTS, sortVideos: getCurrentFiltersFromUI().sortVideos });
     saveFilterValues(); // persist + status
   }
 
@@ -284,7 +371,7 @@
   }
 
   // ---------- filtering ----------
-  function getFilterPredicate() {
+  function getFilterPredicate(now = new Date()) {
     const showExcluded = !!getEl('showExcluded')?.checked;
     const showExcludedOnly = !!getEl('showExcludedOnly')?.checked;
     const hidePlayed = !!getEl('hidePlayed')?.checked;
@@ -312,8 +399,13 @@
 
     const minScaled = parseFloat(getEl('filterMinScaled')?.value);
     const maxScaled = parseFloat(getEl('filterMaxScaled')?.value);
+    const dateFilter = getDateFilterState(now);
+    const membersOnly = getEl('filterMembersOnly')?.value || 'either';
+    const validation = getEl('filterUploadDateValidation');
+    if (validation) validation.textContent = dateFilter.error;
 
     return function (video) {
+      if (dateFilter.error) return false;
       const id = video.video_id;
 
       // Excluded behavior
@@ -348,15 +440,33 @@
       if (!isNaN(minScaled) && scaled < minScaled) return false;
       if (!isNaN(maxScaled) && scaled > maxScaled) return false;
 
+      if (membersOnly === 'yes' && !video.is_members_only) return false;
+      if (membersOnly === 'no' && video.is_members_only) return false;
+
+      const uploadDate = String(video.upload_date || '');
+      const uploadDay = calendarDayNumber(uploadDate);
+      if (dateFilter.mode === 'range' && (dateFilter.from || dateFilter.to)) {
+        if (uploadDay == null) return false;
+        if (dateFilter.from && uploadDate < dateFilter.from) return false;
+        if (dateFilter.to && uploadDate > dateFilter.to) return false;
+      }
+      if (dateFilter.mode === 'age' && (dateFilter.minAge != null || dateFilter.maxAge != null)) {
+        if (uploadDay == null) return false;
+        const age = calendarDayNumber(dateFilter.today) - uploadDay;
+        if (age < 0) return false;
+        if (dateFilter.minAge != null && age < dateFilter.minAge) return false;
+        if (dateFilter.maxAge != null && age > dateFilter.maxAge) return false;
+      }
+
       return true;
     };
   }
 
-  function filterData(data /* array */, { isPlayed, isSoloPlayed, isExcluded } = {}) {
+  function filterData(data /* array */, { isPlayed, isSoloPlayed, isExcluded, now } = {}) {
     if (typeof isPlayed === 'function') _isPlayed = isPlayed;
     if (typeof isSoloPlayed === 'function') _isSoloPlayed = isSoloPlayed;
     if (typeof isExcluded === 'function') _isExcluded = isExcluded;
-    const predicate = getFilterPredicate();
+    const predicate = getFilterPredicate(now || new Date());
     return (data || []).filter(predicate);
   }
 
@@ -599,10 +709,18 @@
     // Some elements (select + checkboxes) are more reliable with change
     filterInputs.forEach((el) =>
       el.addEventListener('change', () => {
+        if (el.id === 'filterUploadDateMode') updateDateFilterUI();
         saveFilterValues();
         if (_render) _render();
       })
     );
+
+    const sort = getEl('sortVideos');
+    if (sort) sort.addEventListener('change', () => {
+      saveFilterValues();
+      if (_render) _render();
+    });
+    updateDateFilterUI();
 
     const channel = getEl('filterChannel');
     if (channel) {
@@ -745,6 +863,9 @@
     clear,
     save: saveFilterValues,
     filterData,
+    getDateFilterState,
+    calendarDayNumber,
+    localDateString,
     getCurrentFiltersFromUI,
     applyFiltersToUI,
     updateFilterSetStatus,

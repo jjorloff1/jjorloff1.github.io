@@ -714,7 +714,9 @@
       video_id: 'Video ID',
       duration: 'Duration',
       scaled_difficulty_score: 'Scaled',
-      raw_difficulty_score: 'Raw'
+      raw_difficulty_score: 'Raw',
+      upload_date: 'Upload date',
+      is_members_only: 'Members only'
     };
     if (labels[key]) return labels[key];
     return String(key || '')
@@ -723,6 +725,8 @@
   }
 
   function formatMetaValue(key, value) {
+    if (key === 'upload_date') return value || 'Unknown';
+    if (key === 'is_members_only') return value ? 'Yes' : 'No';
     if (value == null || value === '') return '';
     if (key === 'duration') {
       return `${Time.secondsToMSS(value)} (${value}s)`;
@@ -739,7 +743,9 @@
       'video_id',
       'duration',
       'scaled_difficulty_score',
-      'raw_difficulty_score'
+      'raw_difficulty_score',
+      'upload_date',
+      'is_members_only'
     ];
     const omittedKeys = new Set(['title']);
 

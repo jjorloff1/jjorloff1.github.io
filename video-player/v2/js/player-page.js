@@ -1,7 +1,6 @@
 (function () {
   const BATCH_SIZE = 36;
   const VIEW_MODE_KEY = 'videoPlayerV2ViewMode';
-  const SORT_KEY = 'videoPlayerV2Sort';
 
   let allVideoData = [];
   let filteredVideoData = [];
@@ -327,6 +326,14 @@
       (safeNumber(a[field]) - safeNumber(b[field])) * direction;
     const byText = (field) => (a, b) =>
       String(a[field] || '').toLowerCase().localeCompare(String(b[field] || '').toLowerCase());
+    const byUploadDate = (direction) => (a, b) => {
+      const left = a.upload_date || '';
+      const right = b.upload_date || '';
+      if (!left && !right) return 0;
+      if (!left) return 1;
+      if (!right) return -1;
+      return left < right ? -direction : left > right ? direction : 0;
+    };
 
     const sorters = {
       rawAsc: byNumber('raw_difficulty_score', 1),
@@ -336,7 +343,9 @@
       durationAsc: byNumber('duration', 1),
       durationDesc: byNumber('duration', -1),
       titleAsc: byText('title'),
-      channelAsc: byText('channel_id')
+      channelAsc: byText('channel_id'),
+      uploadDateDesc: byUploadDate(-1),
+      uploadDateAsc: byUploadDate(1)
     };
 
     return sorted.sort(sorters[sort] || sorters.rawAsc);
@@ -749,9 +758,12 @@
     if (!csvText) return;
     if (filenameForLastUsed) VideoLists.setLastUsed(filenameForLastUsed);
 
+    // Keep the in-progress controls (including an unsaved text edit) when changing lists.
+    const currentFilters = VideoFilters.getCurrentFiltersFromUI();
     allVideoData = parseCSV(csvText);
     populateChannelFilter(allVideoData);
-    VideoFilters.restore();
+    VideoFilters.applyFiltersToUI(currentFilters);
+    VideoFilters.save();
     renderGrid(allVideoData);
   }
 
@@ -761,7 +773,9 @@
       video_id: 'Video ID',
       duration: 'Duration',
       scaled_difficulty_score: 'Scaled',
-      raw_difficulty_score: 'Raw'
+      raw_difficulty_score: 'Raw',
+      upload_date: 'Upload date',
+      is_members_only: 'Members only'
     };
     if (labels[key]) return labels[key];
     return String(key || '')
@@ -770,6 +784,8 @@
   }
 
   function formatMetaValue(key, value) {
+    if (key === 'upload_date') return value || 'Unknown';
+    if (key === 'is_members_only') return value ? 'Yes' : 'No';
     if (value == null || value === '') return '';
     if (key === 'duration') {
       return `${Time.secondsToMSS(value)} (${value}s)`;
@@ -786,7 +802,9 @@
       'video_id',
       'duration',
       'scaled_difficulty_score',
-      'raw_difficulty_score'
+      'raw_difficulty_score',
+      'upload_date',
+      'is_members_only'
     ];
     const omittedKeys = new Set(['title']);
 
@@ -983,11 +1001,6 @@
       renderGrid(allVideoData);
     });
 
-    getEl('sortVideos').addEventListener('change', (e) => {
-      localStorage.setItem(SORT_KEY, e.target.value);
-      renderGrid(allVideoData);
-    });
-
     getEl('gridMode').addEventListener('click', () => setViewMode('grid'));
     getEl('listMode').addEventListener('click', () => setViewMode('list'));
 
@@ -1006,8 +1019,6 @@
   function init() {
     populateCsvSelect();
 
-    const savedSort = localStorage.getItem(SORT_KEY);
-    if (savedSort) getEl('sortVideos').value = savedSort;
     setViewMode(localStorage.getItem(VIEW_MODE_KEY) || 'grid');
 
     PlayerModal.init({
@@ -1023,6 +1034,8 @@
       isSoloPlayed,
       isExcluded: (id) => Storage.isExcluded(id)
     });
+
+    VideoFilters.restore();
 
     wireEvents();
 
