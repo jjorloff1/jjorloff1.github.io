@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flooring Compare</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { height: 100vh; display: flex; flex-direction: column; background: #161616; color: #eee;
+         font: 14px/1.3 -apple-system, system-ui, sans-serif; overflow: hidden; user-select: none; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 10px 14px; background: #222; }
+  .group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .group span { color: #999; margin-right: 4px; }
+  button { font: inherit; color: #eee; background: #333; border: 1px solid #444; border-radius: 6px;
+           padding: 6px 12px; cursor: pointer; }
+  button.on { background: #e8e2d4; border-color: #e8e2d4; color: #111; font-weight: 600; }
+  main { flex: 1; min-height: 0; display: grid; gap: 4px; padding: 4px; }
+  .pane { position: relative; overflow: hidden; min-width: 0; min-height: 0; }
+  .frame { position: absolute; overflow: hidden; touch-action: none; }
+  .frame.zoomed { cursor: grab; }
+  .layer { position: absolute; inset: 0; }
+  .layer img { width: 100%; height: 100%; display: block; pointer-events: none; }
+  .label { position: absolute; top: 8px; left: 8px; background: #000b; padding: 4px 10px;
+           border-radius: 5px; font-weight: 600; pointer-events: none; }
+  .label.right { left: auto; right: 8px; }
+  .divider { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff;
+             box-shadow: 0 0 6px #000; cursor: ew-resize; }
+  .divider::after { content: "\2194"; position: absolute; top: 50%; left: 50%; width: 36px; height: 36px;
+                    transform: translate(-50%, -50%); border-radius: 50%; background: #fff; color: #111;
+                    display: grid; place-items: center; font-size: 20px; }
+  footer { padding: 6px 14px; color: #888; font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <div class="group" id="modes"><span>View</span></div>
+  <div class="group" id="colors"><span id="colorsTitle">Color</span></div>
+  <div class="group" id="colorsB"><span>Right side</span></div>
+  <div class="group" id="rooms"><span>Room</span></div>
+</header>
+<main id="stage"></main>
+<footer>&larr; &rarr; room &nbsp;|&nbsp; 1 2 3 color &nbsp;|&nbsp; S single, C compare, W slider &nbsp;|&nbsp; scroll to zoom, drag to pan, double-click to reset</footer>
+
+<script>
+const COLORS = [["fresh-grain", "Fresh Grain"], ["honey", "Honey"], ["barley", "Barley"]];
+const ROOMS = [["living-1", "Living 1"], ["living-2", "Living 2"], ["kitchen-1", "Kitchen"],
+  ["dining-nook-1", "Dining Nook"], ["entry-1", "Entry"], ["master-bath-1", "Master Bath"],
+  ["master-closet-1", "Master Closet"]];
+const MODES = [["single", "Single"], ["compare", "Side by side"], ["wipe", "Slider"]];
+
+const state = { mode: "compare", room: 0, a: 0, b: 1, shown: [true, true, true], split: 0.5 };
+const view = { s: 1, x: 0, y: 0 };   // x and y are fractions of the frame size
+const stage = document.getElementById("stage");
+const ratios = {};                    // room -> width / height
+const cache = {};                     // src -> Image, kept so switching is instant
+
+function load(src) {
+  if (!cache[src]) { cache[src] = new Image(); cache[src].src = src; }
+  return cache[src];
+}
+const preview = (c, r) => `web/${COLORS[c][0]}/${ROOMS[r][0]}.jpeg`;
+const original = (c, r) => `${COLORS[c][0]}/${ROOMS[r][0]}.jpeg`;
+
+function buttons(id, items, isOn, pick) {
+  const box = document.getElementById(id);
+  box.querySelectorAll("button").forEach(b => b.remove());
+  items.forEach(([, name], i) => {
+    const b = document.createElement("button");
+    b.textContent = name;
+    b.className = isOn(i) ? "on" : "";
+    b.onclick = () => { pick(i); b.blur(); render(); };
+    box.appendChild(b);
+  });
+}
+
+function pickColor(i) {
+  if (state.mode !== "compare") {
+    if (state.mode === "wipe" && i === state.b) state.b = state.a;
+    state.a = i;
+  } else if (!state.shown[i] || state.shown.filter(Boolean).length > 1) {
+    state.shown[i] = !state.shown[i];
+  }
+}
+
+function element(cls, parent) {
+  const d = document.createElement("div");
+  d.className = cls;
+  parent.appendChild(d);
+  return d;
+}
+
+function layer(frame, color) {
+  const box = element("layer", frame);
+  const img = document.createElement("img");
+  img.dataset.color = color;
+  img.src = preview(color, state.room);
+  img.alt = `${COLORS[color][1]}, ${ROOMS[state.room][1]}`;
+  box.appendChild(img);
+  return box;
+}
+
+function label(parent, color, extra = "") {
+  element("label " + extra, parent).textContent = COLORS[color][1];
+}
+
+function render() {
+  const { mode } = state;
+  buttons("modes", MODES, i => MODES[i][0] === mode, i => state.mode = MODES[i][0]);
+  buttons("colors", COLORS, i => mode === "compare" ? state.shown[i] : i === state.a, pickColor);
+  buttons("colorsB", COLORS, i => i === state.b, i => {
+    if (i === state.a) state.a = state.b;
+    state.b = i;
+  });
+  buttons("rooms", ROOMS, i => i === state.room, i => { state.room = i; resetView(); });
+  document.getElementById("colorsB").style.display = mode === "wipe" ? "" : "none";
+  document.getElementById("colorsTitle").textContent = mode === "wipe" ? "Left side" : "Color";
+
+  stage.replaceChildren();
+  const panes = mode === "compare" ? COLORS.map((_, i) => i).filter(i => state.shown[i]) : [state.a];
+  panes.forEach(color => {
+    const frame = element("frame", element("pane", stage));
+    frame.dataset.wipe = mode === "wipe" ? "1" : "";
+    layer(frame, color);
+    label(frame, color);
+    if (mode === "wipe") {
+      layer(frame, state.b).classList.add("top");
+      label(frame, state.b, "right");
+      element("divider", frame);
+      frame.querySelectorAll(".label").forEach(l => frame.appendChild(l));
+      setSplit(frame);
+    }
+    listen(frame);
+  });
+  layout();
+  apply();
+  COLORS.forEach((_, c) => load(preview(c, state.room)));
+}
+
+// Pick the number of columns that shows the pictures largest, then fit each frame.
+function layout() {
+  const panes = [...stage.children];
+  const ratio = ratios[state.room] || 4 / 3;
+  const W = stage.clientWidth - 8, H = stage.clientHeight - 8;
+  let best = { size: 0 };
+  for (let cols = 1; cols <= panes.length; cols++) {
+    const rows = Math.ceil(panes.length / cols);
+    const w = (W - 4 * (cols - 1)) / cols, h = (H - 4 * (rows - 1)) / rows;
+    const size = Math.min(w, h * ratio);
+    if (size > best.size) best = { size, cols, rows };
+  }
+  stage.style.gridTemplateColumns = `repeat(${best.cols}, 1fr)`;
+  stage.style.gridTemplateRows = `repeat(${best.rows}, 1fr)`;
+  panes.forEach(pane => {
+    const w = Math.min(pane.clientWidth, pane.clientHeight * ratio), h = w / ratio;
+    Object.assign(pane.firstChild.style, {
+      width: w + "px", height: h + "px",
+      left: (pane.clientWidth - w) / 2 + "px", top: (pane.clientHeight - h) / 2 + "px"
+    });
+  });
+}
+
+function setSplit(frame) {
+  frame.querySelector(".top").style.clipPath = `inset(0 0 0 ${state.split * 100}%)`;
+  frame.querySelector(".divider").style.left = state.split * 100 + "%";
+}
+
+// Every frame shares one zoom and pan, so the same spot lines up across colors.
+function apply() {
+  const limit = (view.s - 1) / 2;
+  view.x = Math.max(-limit, Math.min(limit, view.x));
+  view.y = Math.max(-limit, Math.min(limit, view.y));
+  stage.querySelectorAll(".frame").forEach(f => f.classList.toggle("zoomed", view.s > 1));
+  stage.querySelectorAll("img").forEach(img => {
+    img.style.transform = `translate(${view.x * 100}%, ${view.y * 100}%) scale(${view.s})`;
+    if (view.s > 1.3) sharpen(img);
+  });
+}
+
+// Swap in the full-size original once it has loaded.
+function sharpen(img) {
+  const src = original(img.dataset.color, state.room);
+  if (img.getAttribute("src") === src) return;
+  const full = load(src);
+  full.decode().then(() => { if (view.s > 1.3) img.src = src; }).catch(() => {});
+}
+
+function resetView() { view.s = 1; view.x = view.y = 0; }
+
+function listen(frame) {
+  const where = e => {
+    const r = frame.getBoundingClientRect();
+    return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+  };
+  frame.addEventListener("wheel", e => {
+    e.preventDefault();
+    const [px, py] = where(e).map(v => v - 0.5);
+    const s = Math.max(1, Math.min(8, view.s * Math.exp(-e.deltaY * 0.004)));
+    view.x = px - (px - view.x) * s / view.s;
+    view.y = py - (py - view.y) * s / view.s;
+    view.s = s;
+    apply();
+  }, { passive: false });
+
+  let last = null, sliding = false;
+  frame.addEventListener("pointerdown", e => {
+    frame.setPointerCapture(e.pointerId);
+    last = where(e);
+    sliding = frame.dataset.wipe && (view.s === 1 || e.target.classList.contains("divider"));
+    if (sliding) { state.split = Math.max(0, Math.min(1, last[0])); setSplit(frame); }
+  });
+  frame.addEventListener("pointermove", e => {
+    if (!last) return;
+    const now = where(e);
+    if (sliding) { state.split = Math.max(0, Math.min(1, now[0])); setSplit(frame); }
+    else { view.x += now[0] - last[0]; view.y += now[1] - last[1]; apply(); }
+    last = now;
+  });
+  frame.addEventListener("pointerup", () => last = null);
+  frame.addEventListener("pointercancel", () => last = null);
+  frame.addEventListener("dblclick", () => { resetView(); apply(); });
+}
+
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const key = e.key.toLowerCase();
+  if (key === "arrowright" || key === "arrowleft") {
+    state.room = (state.room + (key === "arrowright" ? 1 : ROOMS.length - 1)) % ROOMS.length;
+    resetView();
+  } else if (["1", "2", "3"].includes(key)) pickColor(Number(key) - 1);
+  else if (key === "s") state.mode = "single";
+  else if (key === "c") state.mode = "compare";
+  else if (key === "w") state.mode = "wipe";
+  else return;
+  e.preventDefault();
+  render();
+});
+
+window.addEventListener("resize", layout);
+
+// Load every preview up front and learn each room's shape.
+ROOMS.forEach((_, r) => COLORS.forEach((_, c) => {
+  load(preview(c, r)).addEventListener("load", e => {
+    ratios[r] = e.target.naturalWidth / e.target.naturalHeight;
+    if (r === state.room) layout();
+  });
+}));
+render();
+</script>
+</body>
+</html>
