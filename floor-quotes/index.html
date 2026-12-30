@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Flooring quote comparison</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14181d);--ink:light-dark(#17202b,#eef1f4);--mute:light-dark(#53606e,#a9b4bf);--line:light-dark(#d9dee4,#343c46);--band:light-dark(#17395c,#0e2740);--hd:light-dark(#b84a00,#ff9a52);--cd:light-dark(#1f5f99,#7dbbf2);--flag:light-dark(#fff0c2,#4a3a0c);--soft:light-dark(#f1f4f7,#1e242b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.band{padding:clamp(24px,3.5vw,48px) max(16px,5vw)}
+.in{max-width:1160px;margin:auto}
+header{background:var(--band);color:#fff}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.08;margin:0 0 12px;max-width:22ch}
+h2{font-size:25px;line-height:1.2;margin:0 0 8px}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:72ch}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;margin-top:24px}
+.big{font-size:clamp(34px,5vw,50px);font-weight:700;line-height:1.1}
+.two>div{border-top:4px solid;padding-top:10px}
+.mute{color:var(--mute)}small,.note{font-size:14px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 10px;text-align:right;vertical-align:top;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:8px}
+thead th{border-bottom:2px solid var(--ink);vertical-align:bottom}
+.n{display:block;font-size:13px;color:var(--mute);font-weight:400}
+tr.g td{background:var(--soft);font-weight:700;border-bottom-color:var(--ink)}
+tr.f td:first-child{background:var(--flag)}
+tr.t td{font-weight:700;font-size:18px;border-top:2px solid var(--ink)}
+.neg{color:light-dark(#c00418,#ff7b7b)}.hd{color:var(--hd)}.cd{color:var(--cd)}
+.bar{display:grid;grid-template-columns:190px 1fr 1fr;align-items:center;margin:7px 0}
+.bar div{display:flex;align-items:center;gap:8px;height:28px}
+.bar .l{justify-content:flex-end;border-right:2px solid var(--ink)}
+.bar i{height:22px;display:block;flex:none}
+.l i{background:var(--hd)}.r i{background:var(--cd)}
+.key{font-weight:600;font-size:14px}
+.flag{border-top:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:6px 28px}
+.flag p{margin:0 0 6px}
+.ask{background:var(--flag);padding:6px 10px}
+a{color:var(--cd)}
+.scroll{overflow-x:auto}
+@media(max-width:640px){.flag{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bar span{grid-column:1/-1}
+#cmp{font-size:14px}#cmp th,#cmp td{padding:8px 4px}#cmp .n{font-size:12px}}
+@media print{:root{color-scheme:light}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}h2{break-after:avoid}.band{padding:16px 0}header{background:none;color:#000}tr,.flag{break-inside:avoid}}
+</style></head><body>
+<header class="band"><div class="in">
+<h1>Carpet Den is $610 cheaper for the same work</h1>
+<p>Main level plus master bath and closet. Both quotes now include vinyl removal, and both totals use your own plumber for the toilets ($543), so they cover roughly the same job. Tax is included in both.</p>
+<p>Both also carry $444 for the pedestal sink, which will likely be scratched. The $610 gap stays the same either way.</p>
+<div class="two">
+<div style="border-color:#7dbbf2">Carpet Den (Nathon Sellers)<div class="big" id="tcd"></div>Likely $8,567.35 once the sink is scratched. Tax is already in the prices</div>
+<div style="border-color:#ff9a52">Home Depot<div class="big" id="thd"></div>Likely $9,177.56 once the sink is scratched. Includes $15.06 tax</div>
+</div></div></header>
+
+<section class="band"><div class="in">
+<h2>Where the $610 comes from</h2>
+<p class="mute">Home Depot charges more for the plank, installation and plastic. Carpet Den charges more for trim, prep and moving.</p>
+<p class="key"><span class="hd">◀ Home Depot costs more</span> &nbsp; <span class="cd">Carpet Den costs more ▶</span></p>
+<div id="bars"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>Line by line</h2>
+<p class="mute">Main level and master bath are added together. In the last column, black (+) is what you save by choosing Carpet Den, and <span class="neg">red (−)</span> is what you’d pay extra there. Highlighted rows are explained under “Check these”.</p>
+<div class="scroll"><table id="cmp"><thead><tr><th>Work</th><th class="hd">Home Depot</th><th class="cd">Carpet Den</th><th>Saved with Carpet Den</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>Labor, materials and tax</h2>
+<p class="mute">This follows the summary on Home Depot’s quote. Carpet Den doesn’t give one, so its labor and materials are my approximation (≈), sorted the way Home Depot sorts them. In the last column, black (+) is a saving with Carpet Den and <span class="neg">red (−)</span> is extra cost.</p>
+<div class="scroll"><table><thead><tr><th>Summary</th><th class="hd">Home Depot</th><th class="cd">Carpet Den</th><th>Saved with Carpet Den</th></tr></thead><tbody>
+<tr><td>Materials<span class="n">Plank, trim, transitions, plastic, delivery</span></td><td>$4,569.08</td><td>≈ $3,716.70</td><td>+$852.38</td></tr>
+<tr><td>Labor, flooring<span class="n">Installation, tear-out, prep, moving</span></td><td>$4,050.42</td><td>≈ $4,307.65</td><td class="neg">−$257.23</td></tr>
+<tr><td>Plumbing, both toilets<span class="n">Your plumber: $99 remove + $444 reinstall</span></td><td>$543.00</td><td>$543.00</td><td>same</td></tr>
+<tr class="f"><td>Plumbing, pedestal sink<span class="n">Home Depot’s price for both; likely to be scratched</span></td><td>$444.00</td><td>$444.00</td><td>same</td></tr>
+<tr><td>Savings</td><td>$0.00</td><td>none listed</td><td>same</td></tr>
+<tr><td>Tax</td><td>$15.06</td><td>in the prices</td><td>+$15.06</td></tr>
+<tr class="t"><td>Comparable total</td><td>$9,621.56</td><td>$9,011.35</td><td>+$610.21</td></tr>
+<tr><td>Likely total, sink scratched</td><td>$9,177.56</td><td>$8,567.35</td><td>+$610.21</td></tr>
+</tbody></table></div>
+<p class="note mute" style="margin-top:12px">Home Depot’s printed quote totals $9,966.56, with labor of $5,382.42. That labor includes $1,332 of its own plumbing, which is replaced here by the two plumbing rows. Carpet Den’s quote totals $8,024.35 with no plumbing. The only Carpet Den line that needed splitting was shoe mold ($1,241.10, material included). I used Home Depot’s own split for that work, 60% material and 40% labor, which gives $746.18 and $494.92. Every other Carpet Den line is clearly one or the other. Nathon’s material prices include sales tax, and he doesn’t charge tax on labor.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>What could change the gap</h2>
+<p class="mute">Carpet Den stays cheaper in each of these cases.</p>
+<div class="scroll"><table><thead><tr><th>If…</th><th class="hd">Home Depot</th><th class="cd">Carpet Den</th><th>Cheaper</th></tr></thead><tbody>
+<tr><td>Nothing changes</td><td>$9,621.56</td><td>$9,011.35</td><td class="cd">Carpet Den by $610.21</td></tr>
+<tr><td>The pedestal sink charge is scratched (likely)</td><td>$9,177.56</td><td>$8,567.35</td><td class="cd">Carpet Den by $610.21</td></tr>
+<tr><td>Neither company needs to lay the plastic</td><td>$9,030.38</td><td>$8,811.35</td><td class="cd">Carpet Den by $219.03</td></tr>
+<tr><td>Home Depot bills installation on 1,085 sf</td><td>$9,462.35</td><td>$9,011.35</td><td class="cd">Carpet Den by $451.00</td></tr>
+<tr><td>Home Depot adds master bath vinyl removal and drops its minimum labor charge</td><td>$9,668.54</td><td>$9,011.35</td><td class="cd">Carpet Den by $657.19</td></tr>
+<tr><td>Home Depot drops only its minimum labor charge</td><td>$9,581.49</td><td>$9,011.35</td><td class="cd">Carpet Den by $570.14</td></tr>
+<tr><td>Carpet Den matches Home Depot’s lower measurements</td><td>$9,621.56</td><td>$8,597.40</td><td class="cd">Carpet Den by $1,024.16</td></tr>
+<tr><td>Carpet Den waives the $200 re-tuck fee</td><td>$9,621.56</td><td>$8,811.35</td><td class="cd">Carpet Den by $810.21</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>When you talk price with Nathon</h2>
+<p>Ask if he’ll match Home Depot’s measurements where they’re lower. At his own rates, that would save up to <b>$413.95</b>.</p>
+<div class="scroll"><table><thead><tr><th>Item</th><th class="hd">Home Depot</th><th class="cd">Carpet Den</th><th>You’d save</th></tr></thead><tbody>
+<tr><td>Shoe mold</td><td>315 ft</td><td>394 ft</td><td>$248.85</td></tr>
+<tr><td>Vinyl tear-out*</td><td>340 sf</td><td>399 sf</td><td>$58.88</td></tr>
+<tr><td>Plank</td><td>1,165.8 sf</td><td>1,188 sf</td><td>$50.84</td></tr>
+<tr><td>Move furniture</td><td>809 sf</td><td>946 sf</td><td>$39.73</td></tr>
+<tr><td>Laminate tear-out</td><td>113 sf</td><td>122 sf</td><td>$9.00</td></tr>
+<tr><td>Carpet tear-out</td><td>469 sf</td><td>492 sf</td><td>$6.65</td></tr>
+<tr class="t"><td>Total</td><td></td><td></td><td>$413.95</td></tr>
+</tbody></table></div>
+<p class="note mute" style="margin-top:12px">*Home Depot’s 340 sf may leave out the master bath, so this saving may not hold. Don’t ask him to match installation: Home Depot bills 1,148.94 sf and he bills 1,085 sf, so matching would add about $127. Old quarter round is 151 ft on both. Home Depot also has more transition strips, seven against three.</p>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="in">
+<h2>Check these before you sign</h2>
+<div id="flags"></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>The floors are not the same product</h2>
+<div class="scroll"><table><thead><tr><th></th><th class="hd">Home Depot</th><th class="cd">Carpet Den</th></tr></thead><tbody>
+<tr><td>Plank</td><td>Lifeproof Pinecrest Place Oak</td><td>Mohawk Avery Grove, Saddlewood Oak</td></tr>
+<tr><td>Material</td><td>Luxury vinyl</td><td>PVC-free renewable polymer</td></tr>
+<tr><td>Price per sq ft</td><td>$2.99</td><td>$2.29</td></tr>
+<tr><td>Wear layer</td><td>22 mil</td><td>20 mil equivalent*</td></tr>
+<tr><td>Thickness with pad</td><td>6.5 mm</td><td>10 mm*</td></tr>
+<tr><td>Attached pad</td><td>1 mm</td><td>2 mm*</td></tr>
+<tr><td>Plank size</td><td>8.7 × 48 in</td><td>7.48 × 47.24 in</td></tr>
+</tbody></table></div>
+<p class="note mute" style="margin-top:12px">*From retailer listings for other colors in the Avery Grove line. I found no listing for Saddlewood Oak, so ask for its spec sheet. At 10 mm, also ask about door clearance and the height of the toilet flanges.</p>
+<p class="note mute">Sources: Home Depot’s updated quote (the PDF ending in “withvinylremoval”); Carpet Den combined quote, checked against originals ES607594 and ES607597 dated 12/29/26 and valid 30 days; plumber prices and the text messages where Nathon confirms sales tax is already in his product prices, from you. The combined Carpet Den PDF adds an estimated $782.37 of tax on top, so ignore its $8,806.72 total. Product: <a href="https://www.homedepot.com/p/327716118">Home Depot listing</a>, <a href="https://onflooring.com/products/vinyl-flooring/mohawk-puretech-select-avery-grove-fresh-grain-oak">Avery Grove listing</a>.</p>
+</div></section>
+
+<script>{
+// To add Lowe's: add a value and note to each row, a header cell, and a column in the render code.
+// Row: [work, HD amount, HD note, Carpet Den amount, Carpet Den note, flagged?]
+const G=[
+["Plank",[["Flooring material",3485.22,"58 boxes, 1,165.8 sf at $2.99",2720.52,"1,188 sf at $2.29"]]],
+["Plank installation",[["Install floating floor",2860.86,"1,148.94 sf at $2.49",2159.15,"1,085 sf at $1.99",1]]],
+["Trim and transitions",[
+ ["New quarter round / shoe mold",513.45,"315 ft: $308.70 material + $204.75 labor",1241.10,"394 ft at $3.15, material included",1],
+ ["Remove old quarter round",0,"151 ft, no charge",105.70,"151 ft at $0.70"],
+ ["Transition strips",279.86,"7 at $39.98",150,"3 at $50.00",1]]],
+["Moisture barrier (main level)",[["6 mil plastic, supplied and laid",591.18,"$340.80 material + $250.38 labor",200,"$100 material + $100 labor",1]]],
+["Tear-out",[
+ ["Carpet and pad",0,"469 sf, no charge",142.66,"54.66 sq yd (492 sf)"],
+ ["Laminate",107.35,"113 sf at $0.95",122,"122 sf at $1.00"],
+ ["Vinyl",442,"340 sf at $1.30",398.88,"44.32 sq yd (399 sf)",1]]],
+["Prep and moving",[
+ ["Floor prep",0,"Included in labor, per you",250,"$200 main + $50 master",1],
+ ["Move furniture",0,"809 sf, no charge",274.34,"105.11 sq yd (946 sf)"],
+ ["Wall unit, take apart and rebuild",75,"1 unit in living room",0,"Not on quote",1],
+ ["Move appliances",70,"2 at $35.00",60,"2 at $30.00",1]]],
+["Fees and extras",[
+ ["Delivery and carry-in",154.50,"$99.00 + $55.50",0,"None listed"],
+ ["Minimum labor charge",40.07,"Tops master bath up to $450",0,"None",1],
+ ["Re-tuck carpet at doorway",0,"Not on quote",200,"Includes a return trip",1]]],
+["Tax on the quote",[["Sales tax",15.07,"$15.06, plus $0.01 rounding on quote",0,"Already in the material prices",1]]],
+["Plumbing",[
+ ["Both toilets, by your plumber",543,"Replaces $888 on quote",543,"No plumbing on quote"],
+ ["Pedestal sink (likely scratched)",444,"$189 disconnect + $255 reconnect",444,"Home Depot’s price, used for both",1]]]
+];
+const F=[
+["The pedestal sink charge will likely be scratched","Both totals carry Home Depot’s price, $189 + $255 = $444, so it doesn’t count against either company. Your plumber said it’s free if they only have to remove the bottom, and you may do it yourself. Either way, $444 comes off both totals.","If you skip it, ask Home Depot to take the sink lines and both toilets off its quote: $1,332 in all."],
+["Can Home Depot’s $40.07 minimum labor charge go away?","It brings master bath labor up to a $450 minimum. The quote already covers both the master bath and the main level and still charges it, so the minimum seems to apply to each area separately.","Ask Home Depot: is this only for doing one room alone? Does it go away if we do both areas together?"],
+["Home Depot’s vinyl removal may leave out the master bath","It lists 340 sf, under the main level only. Carpet Den has 332 sf on the main level plus 67 sf in the master bath, 399 sf in all. At $1.30, the missing 67 sf would be about $87. That could also cancel the $40.07 minimum labor charge in the master bath, for a net increase of about $47.","Ask Home Depot: does the 340 sf include the vinyl in the master bath?"],
+["The master bath quote is made out to Costco","ES607597 says “Sold to: Costco Wholesale”. The main level quote is sold to you directly. The combined PDF doesn’t show this.","Ask Nathon: is that a mistake? If not, who do I pay, and who backs the warranty?"],
+["Shoe mold costs $728 more at Carpet Den","The rate is $3.15 a foot against about $1.63. The footage is also 79 ft longer: 394 against 315. Carpet Den’s main level alone is 315 ft, which matches Home Depot’s total for both areas.","Ask Nathon: does the 315 ft already include the master bath? If so, $248.85 comes off."],
+["Moisture barrier costs $391 more at Home Depot","Home Depot’s site says this plank has an attached pad and needs nothing else, and its answers on other Lifeproof planks warn against unapproved underlayment. But its quote says the old vinyl is over concrete, where plastic can make sense. Carpet Den’s single 1,000 sf roll is also tight for 946 sf once seams overlap.","Ask both: is the plastic required over my concrete, and does it affect the warranty?"],
+["Floor prep isn’t written on Home Depot’s quote","You said it’s included in their labor price, so it’s $0 here against Carpet Den’s $250. Tear-out is on the quote: carpet is free, laminate is $107.35 and vinyl is $442.","Ask Home Depot: can you add “floor prep included” to the quote, and does that cover leveling and patching?"],
+["Home Depot has seven transition strips, Carpet Den three","The updated Home Depot quote added one strip (+$39.98). It now lists two for the master bath, and two plus three for the main level.","Ask both: which doorways and edges does each strip cover?"],
+["Home Depot bills installation on more floor","Its install area is about 6% larger than Carpet Den’s, which suggests waste is included. At Carpet Den’s 1,085 sf, its labor would be $159 lower.","Ask Home Depot: is installation billed on the measured floor or on material ordered?"],
+["Carpet Den’s $200 re-tuck fee can be waived","His original quote says the fee goes away if the master is done at the same time as the upstairs landing. Home Depot doesn’t mention re-tucking.","Ask Home Depot: who re-tucks the carpet at the doorway, and is there a charge?"],
+["Home Depot’s quote lists a gas stove, but you don’t have one","The $70 moves a refrigerator and a “gas stove”. The refrigerator’s water line is long enough that disconnecting it may not matter.","Ask Home Depot to correct the stove on the quote."],
+["Is the living room wall unit included?","Home Depot charges $75 to take it apart and rebuild it. Carpet Den lists only general furniture moving.","Ask Nathon: does your furniture price include the wall unit?"]
+];
+const $=n=>"$"+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const d=n=>Math.abs(n)<.005?"same":(n>0?"+":"−")+$(n);
+const cl=n=>n<-.005?"neg":"";
+const sum=(rs,i)=>rs.reduce((a,r)=>a+r[i],0);
+let h="",b="",H=0,C=0;
+for(const [name,rs] of G){
+ const a=sum(rs,1),c=sum(rs,3),x=a-c;H+=a;C+=c;
+ h+=`<tr class="g"><td>${name}</td><td>${$(a)}</td><td>${$(c)}</td><td class="${cl(x)}">${d(x)}</td></tr>`;
+ h+=rs.map(r=>`<tr class="${r[5]?"f":""}"><td>${r[0]}</td><td>${$(r[1])}<span class="n">${r[2]}</span></td><td>${$(r[3])}<span class="n">${r[4]}</span></td><td class="${cl(r[1]-r[3])}">${d(r[1]-r[3])}</td></tr>`).join("");
+ if(Math.abs(x)>.005){const w=`<i style="width:${Math.abs(x)/765*62}%"></i>`,v=`<b>$${Math.round(Math.abs(x))}</b>`;
+ b+=`<div class="bar"><span>${name}</span><div class="l">${x>0?v+w:""}</div><div class="r">${x<0?w+v:""}</div></div>`}
+}
+h+=`<tr class="t"><td>Comparable total</td><td>${$(H)}</td><td>${$(C)}</td><td class="${cl(H-C)}">${d(H-C)}</td></tr>`;
+document.querySelector("#cmp tbody").innerHTML=h;
+document.getElementById("bars").innerHTML=b;
+document.getElementById("thd").textContent=$(H);
+document.getElementById("tcd").textContent=$(C);
+document.getElementById("flags").innerHTML=F.map(f=>`<div class="flag"><h3>${f[0]}</h3><div><p>${f[1]}</p><p class="ask">${f[2]}</p></div></div>`).join("");
+}</script></body></html>
