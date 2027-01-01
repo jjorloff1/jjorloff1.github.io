@@ -65,7 +65,7 @@ tr.s td{background:var(--soft);font-weight:700}
 <div class="cards">
 <div><h3 class="cd">Carpet Den: plank, installation and vinyl removal</h3><ul><li>Cheapest plank installation and vinyl removal</li><li>Cheapest plank up front, by $103 over Lowe’s and $258 over Home Depot. (After Lowe’s rebate, Lowe’s is $321 less)</li><li>No delivery charge, and tax is already in the prices</li><li>Costs the most for quarter round (shoe mold), prep and moving</li></ul></div>
 <div><h3 class="hd">Home Depot: quarter round, tear-out and moving</h3><ul><li>Cheapest quarter round as quoted (see the note on material below)</li><li>Carpet tear-out, light floor prep, furniture moving and carpet re-tacking at no extra charge</li><li>Includes perimeter sealing, with tape, silicone and labor all listed</li><li>Costs the most for plank, installation, the moisture barrier and transitions</li></ul></div>
-<div><h3 class="lw">Lowe’s: rebate, plumbing and moisture barrier</h3><ul><li>15% back on the plank, $423.49, as a Lowe’s gift card. Buy by January 20, 2027</li><li>Toilets cost $283 less than the separate plumber</li><li>Includes perimeter sealing tape, for $212 less than Home Depot’s tape, silicone and labor</li><li>Cheapest moisture barrier, and lowest for transitions and old trim removal</li><li>Costs the most for vinyl removal, by $675 over Home Depot and $795 over Carpet Den</li><li>Also costs the most for delivery and for carpet and laminate tear-out</li></ul></div>
+<div><h3 class="lw">Lowe’s: rebate, plumbing and moisture barrier</h3><ul><li>15% back on the plank, $423.49, as a Lowe’s gift card. Buy by January 20, 2027</li><li>Toilets cost $283 less than the separate plumber</li><li>Perimeter sealing tape costs $8 less than Home Depot’s tape and silicone, and no separate sealing labor is listed</li><li>Cheapest moisture barrier, and lowest for transitions and old trim removal</li><li>Costs the most for vinyl removal, by $675 over Home Depot and $795 over Carpet Den</li><li>Also costs the most for delivery and for carpet and laminate tear-out</li></ul></div>
 </div>
 <p class="mute">✓ marks the lowest price on each row where all three have a price, before the rebate. Figures in parentheses are after it.</p>
 <div class="scroll"><table class="cmp m" id="sum"><thead><tr><th>Work</th><th class="cd">Carpet Den</th><th class="hd">Home Depot</th><th class="lw">Lowe’s</th></tr></thead><tbody></tbody></table></div>
@@ -163,7 +163,8 @@ const G=[
 ["Plank",[["Flooring material",{hd:[2978.64,"42 cases, 1,134 sf at $2.63"],cd:[2720.52,"1,188 sf at $2.29"],lw:[2823.24,"42 cartons, 1,134 sf at $2.49 (after the 15% gift card rebate)","",2399.75]}]]],
 ["Plank installation",[["Install floating floor",{hd:[2824.21,"1,134.22 sf at $2.49"],cd:[2159.15,"1,085 sf at $1.99"],lw:[2226.81,"1,119 sf at $1.99"]}]]],
 ["Floor prep",[["Floor prep",{hd:[0,"Light leveling included, under 1/8 in per room"],cd:[250,"$200 main + $50 master"],lw:[0,"Not on quote"]}]]],
-["Perimeter sealing",[["Tape or silicone around every edge",{hd:[361.79,"5 rolls of PerimeterSeal tape $124.85 + 3 tubes of silicone $32.94 + labor $204.00"],cd:[0,"Price to come","p"],lw:[149.90,"5 rolls of PerimeterSeal tape, 500 ft"]}]]],
+["Perimeter sealing material",[["Tape or silicone around every edge",{hd:[157.79,"5 rolls of PerimeterSeal tape $124.85 + 3 tubes of silicone $32.94"],cd:[0,"Price to come","p"],lw:[149.90,"5 rolls of PerimeterSeal tape, 500 ft"]}]]],
+["Perimeter sealing labor",[["Labor to seal the edges",{hd:[204,"Listed as its own labor charge"],cd:[0,"Price to come","p"],lw:[0,"No separate sealing labor on the quote"]}]]],
 ["New quarter round",[
  ["New quarter round / shoe mold",{hd:[290.73,"$219.05 labor for 337 ft + $64.68 material for only 66 ft + $7.00 putty"],cd:[1241.10,"394 ft at $3.15, material included"],lw:[656.34,"336 ft: $249.78 material + $406.56 labor; caulk is free"]}]]],
 ["Transitions and old trim removal",[
@@ -204,7 +205,7 @@ id("alw").textContent=$(A.lw);
 // Three-way summary
 const O=["cd","hd","lw"];
 // Measurements shown under the price, in the same order as O
-const Q={"Floor prep":["$200 main + $50 master","light leveling included","not listed on quote"],"New quarter round":["394 ft","337 ft*","336 ft"],"Vinyl removal":["399 sq ft / 44.32 sq yd","390 sq ft / 43.33 sq yd","394 sq ft / 43.78 sq yd"]};
+const Q={"Perimeter sealing labor":["","","not listed on quote"],"Plank":["1,188 sq ft","1,134 sq ft","1,134 sq ft"],"Floor prep":["$200 main + $50 master","light leveling included","not listed on quote"],"New quarter round":["394 ft","337 ft*","336 ft"],"Vinyl removal":["399 sq ft / 44.32 sq yd","390 sq ft / 43.33 sq yd","394 sq ft / 43.78 sq yd"]};
 id("sum").tBodies[0].innerHTML=G.map(([name,rs])=>{
  const ok=!O.some(k=>open(rs,k)),v=O.map(k=>gs(rs,k)),lo=Math.min(...v),one=v.filter(x=>x-lo<.005).length===1;
  return `<tr><td>${name}</td>`+O.map((k,i)=>open(rs,k)?`<td>${tag(rs[0][1][k])}</td>`:`<td class="${ok&&one&&v[i]-lo<.005?"win":""}">${$(v[i])}${alt(v[i],ga(rs,k))}${Q[name]?`<i class="n">${Q[name][i]}</i>`:""}</td>`).join("")+"</tr>"}).join("")
