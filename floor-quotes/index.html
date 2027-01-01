@@ -3,7 +3,7 @@
 <title>Flooring quote comparison</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#14181d);--ink:light-dark(#17202b,#eef1f4);--mute:light-dark(#53606e,#a9b4bf);--line:light-dark(#d9dee4,#343c46);--band:light-dark(#17395c,#0e2740);--hd:light-dark(#b84a00,#ff9a52);--cd:light-dark(#1f5f99,#7dbbf2);--flag:light-dark(#fff0c2,#4a3a0c);--soft:light-dark(#f1f4f7,#1e242b)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14181d);--ink:light-dark(#17202b,#eef1f4);--mute:light-dark(#53606e,#a9b4bf);--line:light-dark(#d9dee4,#343c46);--band:light-dark(#17395c,#0e2740);--hd:light-dark(#b84a00,#ff9a52);--cd:light-dark(#1f5f99,#7dbbf2);--lw:light-dark(#6a3fa0,#c6a4f5);--flag:light-dark(#fff0c2,#4a3a0c);--soft:light-dark(#f1f4f7,#1e242b)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
 .band{padding:clamp(24px,3.5vw,48px) max(16px,5vw)}
@@ -25,12 +25,12 @@ thead th{border-bottom:2px solid var(--ink);vertical-align:bottom}
 tr.g td{background:var(--soft);font-weight:700;border-bottom-color:var(--ink)}
 tr.f td:first-child{background:var(--flag)}
 tr.t td{font-weight:700;font-size:18px;border-top:2px solid var(--ink)}
-.neg{color:light-dark(#c00418,#ff7b7b)}.hd{color:var(--hd)}.cd{color:var(--cd)}
+.neg{color:light-dark(#c00418,#ff7b7b)}.hd{color:var(--hd)}.cd{color:var(--cd)}.lw{color:var(--lw)}
 .bar{display:grid;grid-template-columns:190px 1fr 1fr;align-items:center;margin:7px 0}
 .bar div{display:flex;align-items:center;gap:8px;height:28px}
 .bar .l{justify-content:flex-end;border-right:2px solid var(--ink)}
 .bar i{height:22px;display:block;flex:none}
-.l i{background:var(--hd)}.r i{background:var(--cd)}
+i.hd{background:var(--hd)}i.cd{background:var(--cd)}i.lw{background:var(--lw)}
 .key{font-weight:600;font-size:14px}
 .flag{border-top:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:6px 28px}
 .flag p{margin:0 0 6px}
@@ -38,107 +38,142 @@ tr.t td{font-weight:700;font-size:18px;border-top:2px solid var(--ink)}
 a{color:var(--cd)}
 .scroll{overflow-x:auto}
 @media(max-width:640px){.flag{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bar span{grid-column:1/-1}
-#cmp{font-size:14px}#cmp th,#cmp td{padding:8px 4px}#cmp .n{font-size:12px}}
+.cmp{font-size:14px}.cmp th,.cmp td{padding:8px 4px}.cmp .n{font-size:12px}}
 @media print{:root{color-scheme:light}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}h2{break-after:avoid}.band{padding:16px 0}header{background:none;color:#000}tr,.flag{break-inside:avoid}}
+.p{background:var(--flag);font-weight:600;padding:1px 6px;display:inline-block}
+.win{font-weight:700}.win::before{content:"✓ "}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px;margin-bottom:28px}.cards ul{padding-left:20px;margin:8px 0}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:20px}nav a{color:#fff}
+.m{min-width:620px}
+.alt{display:block;font-size:14px;font-weight:600;color:var(--mute)}.alt.neg{color:light-dark(#c00418,#ff7b7b)}
 </style></head><body>
 <header class="band"><div class="in">
-<h1>Flooring quotes side by side</h1>
-<p>Main level plus master bath and closet. Carpet Den’s figures use Oxford Manor at an expected $3.29 a sq ft, which isn’t on a written quote yet. Quoted Avery Grove figures, at $2.29, are in parentheses.</p>
-<p>Both totals include tax, vinyl removal and the same plumbing: $543 for a separate plumber to handle two toilets, and $444 for the pedestal sink. The sink charge may be removed from both.</p>
+<h1>Three flooring quotes side by side</h1>
+<p>Main level plus master bath and closet. Carpet Den and Lowe’s are close once Lowe’s 15% plank rebate is counted. Which is lower depends on Lowe’s vinyl removal price and tax, and Carpet Den’s price for perimeter sealing. Home Depot is highest so far. Lowe’s figures in parentheses swap in Pergo EverCraft at $2.99 per sq ft.</p>
 <div class="two">
-<div style="border-color:#7dbbf2">Carpet Den with Oxford Manor<div class="big" id="tcd"></div>(Avery Grove: $9,011.35). Without the sink: $9,755.35 (Avery Grove: $8,567.35)</div>
-<div style="border-color:#ff9a52">Home Depot<div class="big" id="thd"></div>Without the sink: $9,177.56</div>
-</div></div></header>
+<div style="border-color:#7dbbf2">Carpet Den, Avery Grove<div class="big" id="tcd"></div>Perimeter sealing price still to come</div>
+<div style="border-color:#ff9a52">Home Depot, Lifeproof Pinecrest Place<div class="big" id="thd"></div>Perimeter sealing not on the quote</div>
+<div style="border-color:#c6a4f5">Lowe’s, Pergo DuraCraft RE, after rebate<div class="big" id="tlw"></div><b>(<span id="alw"></span> with Pergo EverCraft)</b><br>$9,131.13 up front, then a $591.54 gift card<br>($8,658.92 up front, then a $520.71 gift card)<br>Vinyl removal and tax still to be confirmed</div>
+</div>
+<p style="margin-top:20px">Every total includes two toilets and $444 for the pedestal sink, which may be removed from all three. Tax is included for Carpet Den and Home Depot, but not yet for Lowe’s.</p>
+<nav><a href="#wins">Where each one wins</a><a href="#hc">Home Depot and Carpet Den</a><a href="#lc">Lowe’s and Carpet Den</a><a href="#lh">Lowe’s and Home Depot</a><a href="#floors">The floors</a><a href="floor-lines.html">Floor lines and installation rules</a></nav>
+</div></header>
 
-<section class="band"><div class="in">
-<h2>Where the prices differ</h2>
-<p class="mute">This uses Oxford Manor. Carpet Den charges more for the plank, trim, prep and moving. Home Depot charges more for installation and plastic. (With Avery Grove, the plank bar flips: Home Depot’s plank costs $765 more.)</p>
-<p class="key"><span class="hd">◀ Home Depot costs more</span> &nbsp; <span class="cd">Carpet Den costs more ▶</span></p>
-<div id="bars"></div>
+<section class="band" id="wins"><div class="in">
+<h2>Where each one wins</h2>
+<div class="cards">
+<div><h3 class="cd">Carpet Den: plank and installation</h3><ul><li>Cheapest plank, by $632 over Lowe’s after its rebate ($230 with EverCraft) and $765 over Home Depot</li><li>Cheapest plank installation</li><li>No delivery charge, and tax is already in the prices</li><li>Costs the most for shoe mold, prep and moving</li></ul></div>
+<div><h3 class="hd">Home Depot: trim, tear-out and moving</h3><ul><li>Lowest for trim, just ahead of Lowe’s</li><li>Carpet tear-out, floor prep and furniture moving at no extra charge</li><li>Costs the most for plank, installation and the moisture barrier</li></ul></div>
+<div><h3 class="lw">Lowe’s: rebate, plumbing and sealing</h3><ul><li>15% back on the plank, $591.54 ($520.71 with EverCraft), as a Lowe’s gift card. Buy by January 20, 2027</li><li>Toilets cost $283 less than the separate plumber</li><li>The only quote that includes perimeter sealing</li><li>Cheapest moisture barrier</li><li>The DuraCraft RE warranty covers household floods, with some exclusions. EverCraft’s doesn’t</li><li>Costs the most for delivery and for carpet and laminate tear-out</li></ul></div>
+</div>
+<p class="mute">✓ marks the lowest price on each row where all three have a price. Lowe’s figures in parentheses use Pergo EverCraft instead of DuraCraft RE.</p>
+<div class="scroll"><table class="cmp m" id="sum"><thead><tr><th>Work</th><th class="cd">Carpet Den</th><th class="hd">Home Depot</th><th class="lw">Lowe’s</th></tr></thead><tbody></tbody></table></div>
+<h3 style="margin-top:32px">Labor, materials and tax</h3>
+<div class="scroll"><table class="cmp m" id="lmt"><thead><tr><th>Summary</th><th class="cd">Carpet Den</th><th class="hd">Home Depot</th><th class="lw">Lowe’s</th></tr></thead><tbody></tbody></table></div>
+<p class="note mute" style="margin-top:12px">Carpet Den doesn’t split labor and materials, so its figures are approximate (≈). Shoe mold is the only line that needed splitting: $746.18 material and $494.92 labor, in Home Depot’s proportions. Home Depot’s printed quote totals $9,966.56, which includes $1,332 of its own plumbing. Here, $888 of toilet work is replaced by the separate plumber. Carpet Den’s two quotes total $8,024.35. Lowe’s two quotes total $8,687.13 before tax and the rebate. The rebate is limited to one claim per household, and must be claimed within 30 days of purchase.</p>
+<p class="note mute">EverCraft is an estimate, not a quote. Lowe’s quoted 56 cartons of DuraCraft RE for the main level (990 sq ft) and 8 for the master (141 sq ft), at 17.68 sq ft each. EverCraft comes in 27 sq ft cartons, so that’s 37 + 6 = 43 cartons at $80.73. One color throughout could take 42. Everything else is kept at the quoted price, though the matching transition strips and the sealing method could change.</p>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="in">
-<h2>Line by line</h2>
-<p class="mute">Main level and master bath are added together. In the last column, black (+) means Carpet Den costs less, and <span class="neg">red (−)</span> means it costs more.</p>
-<div class="scroll"><table id="cmp"><thead><tr><th>Work</th><th class="hd">Home Depot</th><th class="cd">Carpet Den</th><th>Saved with Carpet Den</th></tr></thead><tbody></tbody></table></div>
-</div></section>
+<section class="band" id="hc" style="padding-top:0"></section>
+<section class="band" id="lc" style="padding-top:0"></section>
+<section class="band" id="lh" style="padding-top:0"></section>
 
-<section class="band" style="padding-top:0"><div class="in">
-<h2>Labor, materials and tax</h2>
-<p class="mute">This follows the summary on Home Depot’s quote. Carpet Den doesn’t give one, so its labor and materials are approximate (≈), sorted the way Home Depot sorts them. In the last column, black (+) means Carpet Den costs less and <span class="neg">red (−)</span> means it costs more.</p>
-<div class="scroll"><table><thead><tr><th>Summary</th><th class="hd">Home Depot</th><th class="cd">Carpet Den</th><th>Saved with Carpet Den</th></tr></thead><tbody>
-<tr><td>Materials<span class="n">Plank, trim, transitions, plastic, delivery</span></td><td>$4,569.08</td><td>≈ $4,904.70<span class="n">($3,716.70 Avery Grove)</span></td><td class="neg">−$335.62<span class="n">(+$852.38 Avery Grove)</span></td></tr>
-<tr><td>Labor, flooring<span class="n">Installation, tear-out, prep, moving</span></td><td>$4,050.42</td><td>≈ $4,307.65</td><td class="neg">−$257.23</td></tr>
-<tr><td>Plumbing, both toilets<span class="n">Separate plumber: $99 remove + $444 reinstall</span></td><td>$543.00</td><td>$543.00</td><td>same</td></tr>
-<tr><td>Plumbing, pedestal sink<span class="n">Home Depot’s price, used for both; may be removed</span></td><td>$444.00</td><td>$444.00</td><td>same</td></tr>
-<tr><td>Savings</td><td>$0.00</td><td>none listed</td><td>same</td></tr>
-<tr><td>Tax</td><td>$15.06</td><td>in the prices</td><td>+$15.06</td></tr>
-<tr class="t"><td>Comparable total</td><td>$9,621.56</td><td>$10,199.35<span class="n">($9,011.35 Avery Grove)</span></td><td class="neg">−$577.79<span class="n">(+$610.21 Avery Grove)</span></td></tr>
-<tr><td>Total without the sink</td><td>$9,177.56</td><td>$9,755.35<span class="n">($8,567.35 Avery Grove)</span></td><td class="neg">−$577.79<span class="n">(+$610.21 Avery Grove)</span></td></tr>
-</tbody></table></div>
-<p class="note mute" style="margin-top:12px">Home Depot’s printed quote totals $9,966.56, with labor of $5,382.42. That labor includes $1,332 of its own plumbing, which is replaced here by the two plumbing rows. Carpet Den’s quote totals $8,024.35 with Avery Grove and no plumbing. The only Carpet Den line that needed splitting was shoe mold ($1,241.10, material included). It is split in Home Depot’s proportions for that work, 60% material and 40% labor, which gives $746.18 and $494.92. Every other Carpet Den line is clearly one or the other. Carpet Den’s material prices include sales tax, and it doesn’t charge tax on labor.</p>
-</div></section>
-
-<section class="band"><div class="in">
+<section class="band" id="floors"><div class="in">
 <h2>The floors are not the same product</h2>
-<div class="scroll"><table><thead><tr><th></th><th class="hd">Home Depot</th><th class="cd">Carpet Den, Oxford Manor</th><th class="cd">Carpet Den, Avery Grove</th></tr></thead><tbody>
-<tr><td>Plank</td><td>Lifeproof Pinecrest Place Oak</td><td>Mohawk Oxford Manor, color not chosen</td><td>Mohawk Avery Grove, Saddlewood Oak</td></tr>
-<tr><td>Material</td><td>Luxury vinyl</td><td>Luxury vinyl</td><td>PVC-free renewable polymer</td></tr>
-<tr><td>Price per sq ft</td><td>$2.99</td><td>$3.29 expected</td><td>$2.29</td></tr>
-<tr><td>Wear layer</td><td>22 mil</td><td>20 mil equivalent*</td><td>20 mil equivalent*</td></tr>
-<tr><td>Thickness with pad</td><td>6.5 mm</td><td>6 mm*</td><td>10 mm*</td></tr>
-<tr><td>Attached pad</td><td>1 mm</td><td>1 mm*</td><td>2 mm*</td></tr>
-<tr><td>Plank size</td><td>8.7 × 48 in</td><td>7.5 × 60 in*</td><td>7.48 × 47.24 in</td></tr>
+<div class="scroll"><table class="m"><thead><tr><th></th><th class="cd">Carpet Den</th><th class="hd">Home Depot</th><th class="lw">Lowe’s, quoted</th><th class="lw">(Lowe’s, EverCraft)</th></tr></thead><tbody>
+<tr><td>Plank</td><td>Mohawk Avery Grove, Saddlewood Oak</td><td>Lifeproof Pinecrest Place Oak</td><td>Pergo DuraCraft RE, Rhone Oak (main) and Danube Oak (master)</td><td>Pergo EverCraft, color not chosen</td></tr>
+<tr><td>Material</td><td>PVC-free renewable polymer</td><td>Luxury vinyl</td><td>PVC-free stone and recycled plastic</td><td>PVC-free renewable polymer</td></tr>
+<tr><td>Price per sq ft</td><td>$2.29</td><td>$2.99</td><td>$3.48 to $3.49, or about $2.96 after the rebate, before tax</td><td>$2.99, or about $2.54 after the rebate, before tax</td></tr>
+<tr><td>Wear layer</td><td>20 mil equivalent*</td><td>22 mil</td><td>22 mil equivalent</td><td>22 mil</td></tr>
+<tr><td>Thickness with pad</td><td>10 mm*</td><td>6.5 mm</td><td>6 mm</td><td>10 mm</td></tr>
+<tr><td>Attached pad</td><td>2 mm*</td><td>1 mm</td><td>1 mm</td><td>2 mm</td></tr>
+<tr><td>Plank size</td><td>7.48 × 47.24 in</td><td>8.7 × 48 in</td><td>9.13 × 46.46 in</td><td>7.48 × 47.24 in</td></tr>
+<tr><td>Perimeter sealing</td><td>Needed for full water coverage</td><td>Wet areas only, in Lifeproof’s general vinyl plank guide</td><td>Required</td><td>Required</td></tr>
 </tbody></table></div>
-<p class="note mute" style="margin-top:12px">*From retailer listings, not Mohawk’s spec sheets. The Avery Grove figures are for other colors in the line.</p>
-<p class="note mute">Sources: Home Depot’s written quote, and Carpet Den’s written quotes dated 12/29/26. Product: <a href="https://www.homedepot.com/p/327716118">Home Depot listing</a>, <a href="https://onflooring.com/products/vinyl-flooring/mohawk-puretech-select-avery-grove-fresh-grain-oak">Avery Grove listing</a>, <a href="https://onflooring.com/products/vinyl-flooring/mohawk-solidtech-r-plus-oxford-manor">Oxford Manor listing</a>. The $3.29 Oxford Manor price is expected, not quoted.</p>
+<p class="note mute" style="margin-top:12px">*From retailer listings for other colors in the line. The <a href="floor-lines.html">floor lines page</a> has the warranty and installation details for the Mohawk and Pergo floors.</p>
+<p class="note mute">Sources: written quotes from Home Depot, Carpet Den (12/29/26) and Lowe’s (12/31/26). <a href="https://www.homedepot.com/p/327716118">Home Depot listing</a>, <a href="https://images.thdstatic.com/catalog/pdfImages/cf/cf2c0653-95d4-40bf-8fcf-43bfb2228ce6.pdf">Lifeproof vinyl plank guide (2020)</a>, <a href="https://onflooring.com/products/vinyl-flooring/mohawk-puretech-select-avery-grove-fresh-grain-oak">Avery Grove listing</a>.</p>
 </div></section>
 
 <script>{
-// Row: [work, HD amount, HD note, Carpet Den amount, Carpet Den note]
+// Each entry: [amount, note, status]. Status "p" = price pending, "x" = not on the quote.
+// A fourth value is the amount with Pergo EverCraft (43 cartons x 27 sf x $2.99).
+const S={cd:"Carpet Den",hd:"Home Depot",lw:"Lowe’s"};
 const G=[
-["Plank",[["Flooring material",3485.22,"58 boxes, 1,165.8 sf at $2.99",3908.52,"1,188 sf at $3.29, Oxford Manor (Avery Grove: $2,720.52 at $2.29)"]]],
-["Plank installation",[["Install floating floor",2860.86,"1,148.94 sf at $2.49",2159.15,"1,085 sf at $1.99"]]],
+["Plank",[["Flooring material",{hd:[3485.22,"58 boxes, 1,165.8 sf at $2.99"],cd:[2720.52,"1,188 sf at $2.29"],lw:[3943.60,"64 cartons, about 1,132 sf (43 cartons, 1,161 sf at $2.99)","",3471.39]}],
+ ["15% installed flooring rebate",{hd:[0,"None"],cd:[0,"None"],lw:[-591.54,"Lowe’s gift card after purchase; plank only","",-520.71]}]]],
+["Plank installation",[["Install floating floor",{hd:[2860.86,"1,148.94 sf at $2.49"],cd:[2159.15,"1,085 sf at $1.99"],lw:[2228.80,"1,120 sf at $1.99"]}]]],
+["Perimeter sealing",[["Tape or silicone around every edge",{hd:[0,"Not on quote","x"],cd:[0,"Price to come","p"],lw:[149.90,"5 rolls of PerimeterSeal tape, 500 ft"]}]]],
 ["Trim and transitions",[
- ["New quarter round / shoe mold",513.45,"315 ft: $308.70 material + $204.75 labor",1241.10,"394 ft at $3.15, material included"],
- ["Remove old quarter round",0,"151 ft, no charge",105.70,"151 ft at $0.70"],
- ["Transition strips",279.86,"7 at $39.98",150,"3 at $50.00"]]],
-["Moisture barrier (main level)",[["6 mil plastic, supplied and laid",591.18,"$340.80 material + $250.38 labor",200,"$100 material + $100 labor"]]],
-["Tear-out",[
- ["Carpet and pad",0,"469 sf, no charge",142.66,"54.66 sq yd (492 sf)"],
- ["Laminate",107.35,"113 sf at $0.95",122,"122 sf at $1.00"],
- ["Vinyl",442,"340 sf at $1.30",398.88,"44.32 sq yd (399 sf)"]]],
+ ["New quarter round / shoe mold",{hd:[513.45,"315 ft: $308.70 material + $204.75 labor"],cd:[1241.10,"394 ft at $3.15, material included"],lw:[689.27,"337 ft: $261.54 material + $407.77 labor + $19.96 caulk"]}],
+ ["Remove old quarter round",{hd:[0,"151 ft, no charge"],cd:[105.70,"151 ft at $0.70"],lw:[0,"Not on quote"]}],
+ ["Transition strips",{hd:[279.86,"7 at $39.98"],cd:[150,"3 at $50.00"],lw:[119.94,"3 at $39.98"]}]]],
+["Moisture barrier (main level)",[["6 mil plastic",{hd:[591.18,"$340.80 material + $250.38 labor"],cd:[200,"$100 material + $100 labor"],lw:[121.86,"$79.98 plastic + $41.88 seam tape; no labor listed"]}]]],
+["Carpet and laminate tear-out",[
+ ["Carpet and pad",{hd:[0,"469 sf, no charge"],cd:[142.66,"54.66 sq yd (492 sf)"],lw:[207.45,"461 sf at $0.45"]}],
+ ["Laminate",{hd:[107.35,"113 sf at $0.95"],cd:[122,"122 sf at $1.00"],lw:[220.89,"111 sf at $1.99, listed as “anchored floors”"]}]]],
+["Vinyl removal",[["Kitchen, dining and master bath",{hd:[442,"340 sf at $1.30"],cd:[398.88,"44.32 sq yd (399 sf)"],lw:[0,"Updated quote to come","p"]}]]],
 ["Prep and moving",[
- ["Floor prep",0,"Included in labor, not itemized",250,"$200 main + $50 master"],
- ["Move furniture",0,"809 sf, no charge",274.34,"105.11 sq yd (946 sf)"],
- ["Wall unit, take apart and rebuild",75,"1 unit in living room",0,"Not on quote"],
- ["Move appliances",70,"2 at $35.00",60,"2 at $30.00"]]],
-["Fees and extras",[
- ["Delivery and carry-in",154.50,"$99.00 + $55.50",0,"None listed"],
- ["Minimum labor charge",40.07,"Tops master bath up to $450",0,"None"],
- ["Re-tuck carpet at doorway",0,"Not on quote",200,"Includes a return trip"]]],
-["Tax on the quote",[["Sales tax",15.07,"$15.06, plus $0.01 rounding on quote",0,"Already in the material prices"]]],
-["Plumbing",[
- ["Both toilets, separate plumber",543,"Replaces $888 on quote",543,"No plumbing on quote"],
- ["Pedestal sink (may be removed)",444,"$189 disconnect + $255 reconnect",444,"Home Depot’s price, used for both"]]]
+ ["Floor prep",{hd:[0,"Included in labor, not itemized"],cd:[250,"$200 main + $50 master"],lw:[0,"Not on quote"]}],
+ ["Move furniture",{hd:[0,"809 sf, no charge"],cd:[274.34,"105.11 sq yd (946 sf)"],lw:[45,"1 room"]}],
+ ["Wall unit / oversized furniture",{hd:[75,"Take apart and rebuild 1 unit"],cd:[0,"Not on quote"],lw:[100,"1 oversized item"]}],
+ ["Move appliances",{hd:[70,"2 at $35.00"],cd:[60,"2 at $30.00"],lw:[80,"2 at $40.00"]}]]],
+["Delivery and fees",[
+ ["Delivery and carry-in",{hd:[154.50,"$99.00 + $55.50"],cd:[0,"None listed"],lw:[520,"$260 on each of two quotes"]}],
+ ["Minimum labor charge",{hd:[40.07,"Tops master bath up to $450"],cd:[0,"None"],lw:[0,"None"]}],
+ ["Re-tuck carpet at doorway",{hd:[0,"Not on quote"],cd:[200,"Includes a return trip"],lw:[0,"Not on quote"]}]]],
+["Tax",[["Sales tax",{hd:[15.07,"$15.06, plus $0.01 rounding on quote"],cd:[0,"Already in the material prices"],lw:[0,"Quote says tax isn’t included; to be confirmed","p"]}]]],
+["Toilets",[["Remove and reinstall two toilets",{hd:[543,"Separate plumber; replaces $888 on quote"],cd:[543,"Separate plumber; not on quote"],lw:[260.42,"Lowe’s: $170 labor + $90.42 parts"]}]]],
+["Pedestal sink",[["Disconnect and reconnect (may be removed)",{hd:[444,"$189 + $255"],cd:[444,"Not on quote; Home Depot’s price used"],lw:[444,"Not on quote; Home Depot’s price used"]}]]]
 ];
-const UP=1188; // Oxford Manor ($3.29) minus Avery Grove ($2.29) on 1,188 sf
 const $=n=>"$"+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const m=n=>(n<-.005?"−":"")+$(n);
 const d=n=>Math.abs(n)<.005?"same":(n>0?"+":"−")+$(n);
-const av=t=>`<span class="n">(${t} Avery Grove)</span>`;
 const cl=n=>n<-.005?"neg":"";
-const sum=(rs,i)=>rs.reduce((a,r)=>a+r[i],0);
-let h="",b="",H=0,C=0;
-for(const [name,rs] of G){
- const a=sum(rs,1),c=sum(rs,3),x=a-c;H+=a;C+=c;
- h+=`<tr class="g"><td>${name}</td><td>${$(a)}</td><td>${$(c)}${name==="Plank"?av($(c-UP)):""}</td><td class="${cl(x)}">${d(x)}${name==="Plank"?av(d(x+UP)):""}</td></tr>`;
- h+=rs.map(r=>`<tr><td>${r[0]}</td><td>${$(r[1])}<span class="n">${r[2]}</span></td><td>${$(r[3])}<span class="n">${r[4]}</span></td><td class="${cl(r[1]-r[3])}">${d(r[1]-r[3])}</td></tr>`).join("");
- if(Math.abs(x)>.005){const w=`<i style="width:${Math.abs(x)/765*62}%"></i>`,v=`<b>$${Math.round(Math.abs(x))}</b>`;
- b+=`<div class="bar"><span>${name}</span><div class="l">${x>0?v+w:""}</div><div class="r">${x<0?w+v:""}</div></div>`}
-}
-h+=`<tr class="t"><td>Comparable total</td><td>${$(H)}</td><td>${$(C)}${av($(C-UP))}</td><td class="${cl(H-C)}">${d(H-C)}${av(d(H-C+UP))}</td></tr>`;
-document.querySelector("#cmp tbody").innerHTML=h;
-document.getElementById("bars").innerHTML=b;
-document.getElementById("thd").textContent=$(H);
-document.getElementById("tcd").textContent=$(C);
+const id=x=>document.getElementById(x);
+const tag=e=>e[2]==="p"?'<span class="p">Pending</span>':e[2]==="x"?'<span class="p">Not quoted</span>':$(e[0]);
+const gs=(rs,k)=>rs.reduce((a,r)=>a+r[1][k][0],0), open=(rs,k)=>rs.some(r=>r[1][k][2]);
+const ga=(rs,k)=>rs.reduce((a,r)=>a+(r[1][k][3]??r[1][k][0]),0);
+const alt=(v,a,f=$,c="")=>Math.abs(v-a)<.005?"":`<span class="alt ${c}">(${f(a)})</span>`;
+const T={},A={};
+for(const k in S){T[k]=G.reduce((a,g)=>a+gs(g[1],k),0);A[k]=G.reduce((a,g)=>a+ga(g[1],k),0);id("t"+k).textContent=$(T[k])}
+id("alw").textContent=$(A.lw);
+
+// Three-way summary
+const O=["cd","hd","lw"];
+id("sum").tBodies[0].innerHTML=G.map(([name,rs])=>{
+ const ok=!O.some(k=>open(rs,k)),v=O.map(k=>gs(rs,k)),lo=Math.min(...v),one=v.filter(x=>x-lo<.005).length===1;
+ return `<tr><td>${name}</td>`+O.map((k,i)=>open(rs,k)?`<td>${tag(rs[0][1][k])}</td>`:`<td class="${ok&&one&&v[i]-lo<.005?"win":""}">${$(v[i])}${alt(v[i],ga(rs,k))}</td>`).join("")+"</tr>"}).join("")
+ +`<tr class="t"><td>Total so far<span class="n">Lowe’s vinyl removal and tax still to be added</span></td>${O.map(k=>`<td>${$(T[k])}${alt(T[k],A[k])}</td>`).join("")}</tr>`
+ +`<tr><td>Without the pedestal sink</td>${O.map(k=>`<td>${$(T[k]-444)}${alt(T[k]-444,A[k]-444)}</td>`).join("")}</tr>`;
+
+// Labor, materials and tax
+const L=[["Materials","Plank, trim, transitions, plastic, delivery",[3716.70,4569.08,4986.90],4514.69],
+["Plank rebate","Lowe’s gift card, claimed after purchase",["none","none",-591.54],-520.71],
+["Perimeter sealing material","Tape, or silicone and foam backer rod",["p","x",149.90]],
+["Labor, flooring","Installation, tear-out, prep, moving",[4307.65,4050.42,3289.91]],
+["Toilets","Separate plumber, or Lowe’s own",[543,543,260.42]],
+["Pedestal sink","May be removed",[444,444,444]],
+["Tax","Lowe’s to be confirmed",["in the prices",15.06,"p"]]];
+id("lmt").tBodies[0].innerHTML=L.map(([a,n,v,e])=>`<tr><td>${a}<span class="n">${n}</span></td>`+v.map((x,i)=>`<td>${x==="p"||x==="x"?tag([0,"",x]):typeof x==="string"?x:(i===0&&/^(Mat|Labor)/.test(a)?"≈ ":"")+m(x)}${i===2&&e!==undefined?alt(x,e,m):""}${i===2&&a[0]==="L"?'<span class="n">before vinyl removal</span>':""}</td>`).join("")+"</tr>").join("")
+ +`<tr class="t"><td>Total so far</td>${O.map(k=>`<td>${$(T[k])}${alt(T[k],A[k])}</td>`).join("")}</tr>`;
+
+// Head-to-head sections: left vendor, right vendor
+const pair=(el,l,r,intro)=>{
+ let h="",bars=[];
+ for(const [name,rs] of G){
+  const a=gs(rs,l),c=gs(rs,r),x=a-c,a2=ga(rs,l),x2=a2-ga(rs,r),pen=open(rs,l)||open(rs,r);
+  const cell=(k,v)=>open(rs,k)?tag(rs[0][1][k]):$(v);
+  h+=`<tr class="g"><td>${name}</td><td>${cell(l,a)}${alt(a,a2)}</td><td>${cell(r,c)}</td><td class="${pen?"":cl(x)}">${pen?"pending":d(x)+alt(x,x2,d,cl(x2))}</td></tr>`;
+  h+=rs.map(q=>{const e=q[1][l],f=q[1][r],y=e[0]-f[0],e2=e[3]??e[0],y2=e2-f[0],w=e[2]||f[2];return `<tr><td>${q[0]}</td><td>${e[2]?"":m(e[0])+alt(e[0],e2,m)}<span class="n">${e[1]}</span></td><td>${f[2]?"":m(f[0])}<span class="n">${f[1]}</span></td><td class="${w?"":cl(y)}">${w?"":d(y)+alt(y,y2,d,cl(y2))}</td></tr>`}).join("");
+  if(!pen&&Math.abs(x)>.005)bars.push([name,x]);
+ }
+ const mx=Math.max(...bars.map(b=>Math.abs(b[1])));
+ const b=bars.map(([name,x])=>{const w=`<i class="${x>0?l:r}" style="width:${Math.abs(x)/mx*62}%"></i>`,v=`<b>$${Math.round(Math.abs(x)).toLocaleString("en-US")}</b>`;return `<div class="bar"><span>${name}</span><div class="l">${x>0?v+w:""}</div><div class="r">${x<0?w+v:""}</div></div>`}).join("");
+ const t=T[l]-T[r],t2=A[l]-A[r];
+ h+=`<tr class="t"><td>Total so far</td><td>${$(T[l])}${alt(T[l],A[l])}</td><td>${$(T[r])}</td><td class="${cl(t)}">${d(t)}${alt(t,t2,d,cl(t2))}</td></tr>`;
+ id(el).innerHTML=`<div class="in"><h2>${S[l]} and ${S[r]}</h2><p>${intro}</p><p class="key"><span class="${l}">◀ ${S[l]} costs more</span> &nbsp; <span class="${r}">${S[r]} costs more ▶</span></p>${b}<p class="mute" style="margin-top:20px">In the last column, black (+) means ${S[r]} costs less, and <span class="neg">red (−)</span> means it costs more. Work that’s pending or not quoted for either store is left out of the chart.${l==="lw"?" The chart uses DuraCraft RE. Figures in parentheses use EverCraft.":""}</p><div class="scroll"><table class="cmp"><thead><tr><th>Work</th><th class="${l}">${S[l]}</th><th class="${r}">${S[r]}</th><th>Saved with ${S[r]}</th></tr></thead><tbody>${h}</tbody></table></div></div>`;
+};
+pair("hc","hd","cd",`Carpet Den is <b>${$(T.hd-T.cd)}</b> cheaper, before the cost of perimeter sealing on either quote. Its plank and installation savings outweigh its higher trim, prep and moving costs. Plumbing is the same for both.`);
+pair("lc","lw","cd",`Lowe’s is <b>${$(T.cd-T.lw)}</b> (${$(A.cd-A.lw)} with EverCraft) lower so far after its rebate, but its vinyl removal and tax still have to be added. Up front, before the gift card, it costs <b>${$(T.lw+591.54-T.cd)}</b> more (${$(A.cd-A.lw-520.71)} less with EverCraft). Lowe’s total includes perimeter sealing tape, and Carpet Den’s price for sealing is still to come. Lowe’s saves on trim, moving and toilets, but costs more for plank, tear-out and delivery.`);
+pair("lh","lw","hd",`Lowe’s is <b>${$(T.hd-T.lw)}</b> (${$(A.hd-A.lw)} with EverCraft) lower so far after its rebate, but its vinyl removal and tax still have to be added. Lowe’s total includes perimeter sealing tape, and Home Depot’s quote has none. Lowe’s saves on plank, installation, the moisture barrier and toilets. Home Depot saves on tear-out, moving and delivery.`);
 }</script></body></html>
