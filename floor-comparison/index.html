@@ -39,16 +39,17 @@
   <div class="group" id="rooms"><span>Room</span></div>
 </header>
 <main id="stage"></main>
-<footer>&larr; &rarr; room &nbsp;|&nbsp; 1 2 3 color &nbsp;|&nbsp; S single, C compare, W slider &nbsp;|&nbsp; scroll to zoom, drag to pan, double-click to reset</footer>
+<footer>&larr; &rarr; room &nbsp;|&nbsp; 1 2 3 4 color &nbsp;|&nbsp; S single, C compare, W slider &nbsp;|&nbsp; scroll to zoom, drag to pan, double-click to reset</footer>
 
 <script>
-const COLORS = [["fresh-grain", "Fresh Grain"], ["honey", "Honey"], ["barley", "Barley"]];
+const COLORS = [["fresh-grain", "Fresh Grain"], ["honey", "Honey"], ["barley", "Barley"],
+  ["alpine-reserve", "Alpine Reserve"]];
 const ROOMS = [["living-1", "Living 1"], ["living-2", "Living 2"], ["kitchen-1", "Kitchen"],
   ["dining-nook-1", "Dining Nook"], ["entry-1", "Entry"], ["master-bath-1", "Master Bath"],
   ["master-closet-1", "Master Closet"]];
 const MODES = [["single", "Single"], ["compare", "Side by side"], ["wipe", "Slider"]];
 
-const state = { mode: "compare", room: 0, a: 0, b: 1, shown: [true, true, true], split: 0.5 };
+const state = { mode: "compare", room: 0, a: 0, b: 1, shown: COLORS.map(() => true),split: 0.5 };
 const view = { s: 1, x: 0, y: 0 };   // x and y are fractions of the frame size
 const stage = document.getElementById("stage");
 const ratios = {};                    // room -> width / height
@@ -226,7 +227,7 @@ document.addEventListener("keydown", e => {
   if (key === "arrowright" || key === "arrowleft") {
     state.room = (state.room + (key === "arrowright" ? 1 : ROOMS.length - 1)) % ROOMS.length;
     resetView();
-  } else if (["1", "2", "3"].includes(key)) pickColor(Number(key) - 1);
+  } else if (COLORS.some((_, i) => key === String(i + 1))) pickColor(Number(key) - 1);
   else if (key === "s") state.mode = "single";
   else if (key === "c") state.mode = "compare";
   else if (key === "w") state.mode = "wipe";
