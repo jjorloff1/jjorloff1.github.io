@@ -53,7 +53,7 @@ tr.s td{background:var(--soft);font-weight:700}
 <p>Main level plus master bath and closet. Main figures are what you pay up front. Figures in parentheses are after Lowe’s 15% plank rebate, which comes back later as a gift card. Lowe’s and Carpet Den cost almost the same up front, and Lowe’s is lowest after the rebate. Home Depot is about $200 higher. Carpet Den’s price for perimeter sealing is still to come.</p>
 <div class="two">
 <div style="border-color:#7dbbf2">Carpet Den, Avery Grove<div class="big" id="tcd"></div>Perimeter sealing price still to come</div>
-<div style="border-color:#ff9a52">Home Depot, Pergo Fusion<div class="big" id="thd"></div>Perimeter sealing included<br>About $266 of quarter round material looks missing</div>
+<div style="border-color:#ff9a52">Home Depot, Pergo Fusion<div class="big" id="thd"></div>Perimeter sealing included</div>
 <div style="border-color:#c6a4f5">Lowe’s, Pergo EverCraft<div class="big" id="tlw"></div><b>(<span id="alw"></span> after a $423.49 gift card)</b><br>Perimeter sealing included</div>
 </div>
 <p style="margin-top:20px">Every total includes removing and reinstalling two toilets. The homeowner will handle the pedestal sink, so it’s $0 for all three. Tax is included for Carpet Den and Home Depot, and Lowe’s says it won’t add any.</p>
@@ -64,7 +64,7 @@ tr.s td{background:var(--soft);font-weight:700}
 <h2>Where each one wins</h2>
 <div class="cards">
 <div><h3 class="cd">Carpet Den: plank, installation and vinyl removal</h3><ul><li>Cheapest plank installation and vinyl removal</li><li>Cheapest plank up front, by $103 over Lowe’s and $258 over Home Depot. (After Lowe’s rebate, Lowe’s is $321 less)</li><li>No delivery charge, and tax is already in the prices</li><li>Costs the most for quarter round (shoe mold), prep and moving</li></ul></div>
-<div><h3 class="hd">Home Depot: quarter round, tear-out and moving</h3><ul><li>Cheapest quarter round, even after adding the $266 of material that looks missing</li><li>Carpet tear-out, light floor prep, furniture moving and carpet re-tacking at no extra charge</li><li>Includes perimeter sealing, with tape, silicone and labor all listed</li><li>Costs the most for plank, installation, the moisture barrier and transitions</li></ul></div>
+<div><h3 class="hd">Home Depot: quarter round, tear-out and moving</h3><ul><li>Cheapest quarter round as quoted (see the note on material below)</li><li>Carpet tear-out, light floor prep, furniture moving and carpet re-tacking at no extra charge</li><li>Includes perimeter sealing, with tape, silicone and labor all listed</li><li>Costs the most for plank, installation, the moisture barrier and transitions</li></ul></div>
 <div><h3 class="lw">Lowe’s: rebate, plumbing and moisture barrier</h3><ul><li>15% back on the plank, $423.49, as a Lowe’s gift card. Buy by January 20, 2027</li><li>Toilets cost $283 less than the separate plumber</li><li>Includes perimeter sealing tape, for $212 less than Home Depot’s tape, silicone and labor</li><li>Cheapest moisture barrier, and lowest for transitions and old trim removal</li><li>Costs the most for vinyl removal, by $675 over Home Depot and $795 over Carpet Den</li><li>Also costs the most for delivery and for carpet and laminate tear-out</li></ul></div>
 </div>
 <p class="mute">✓ marks the lowest price on each row where all three have a price, before the rebate. Figures in parentheses are after it.</p>
@@ -72,7 +72,7 @@ tr.s td{background:var(--soft);font-weight:700}
 <h3 style="margin-top:32px">Labor, materials and tax</h3>
 <div class="scroll"><table class="cmp m" id="lmt"><thead><tr><th>Summary</th><th class="cd">Carpet Den</th><th class="hd">Home Depot</th><th class="lw">Lowe’s</th></tr></thead><tbody></tbody></table></div>
 <p class="note mute" style="margin-top:12px">Carpet Den doesn’t split labor and materials, so its figures are approximate (≈). Shoe mold is the only line that needed splitting: $746.18 material and $494.92 labor, in the proportions of Home Depot’s first quote. Home Depot’s quote totals $8,224.48, and the separate plumber adds $543 for the toilets. Carpet Den’s two quotes total $8,024.35. Lowe’s combined quote totals $8,554.67 before the rebate. The rebate is limited to one claim per household, and must be claimed within 30 days of purchase.</p>
-<p class="note mute">Home Depot’s figures are from its 1/1/27 quote for Pergo Fusion Badger Bluff Oak, with prices valid to 1/8/27. It bills labor to install 337 ft of quarter round but lists only 66 ft of the material. At its $0.98 a foot, the other 271 ft would add $265.58, for a total of $9,033.06.</p>
+<p class="note mute">Home Depot’s figures are from its 1/1/27 quote for Pergo Fusion Badger Bluff Oak, with prices valid to 1/8/27. *It bills labor to install 337 ft of quarter round but lists only 66 ft of the material. The figures here are as quoted, with nothing added for the difference.</p>
 <p class="note mute">Lowe’s figures are from its 1/1/27 quote for both areas together, valid to 2/1/27. The printed quote says it doesn’t include tax. Lowe’s has since said in writing that Tennessee doesn’t tax flooring installations, so nothing will be added.</p>
 </div></section>
 
@@ -169,11 +169,11 @@ id("alw").textContent=$(A.lw);
 // Three-way summary
 const O=["cd","hd","lw"];
 // Measurements shown under the price, in the same order as O
-const Q={"New quarter round":["394 ft","337 ft, but only 66 ft of material","336 ft"],"Vinyl removal":["399 sq ft / 44.32 sq yd","390 sq ft / 43.33 sq yd","394 sq ft / 43.78 sq yd"]};
+const Q={"New quarter round":["394 ft","337 ft*","336 ft"],"Vinyl removal":["399 sq ft / 44.32 sq yd","390 sq ft / 43.33 sq yd","394 sq ft / 43.78 sq yd"]};
 id("sum").tBodies[0].innerHTML=G.map(([name,rs])=>{
  const ok=!O.some(k=>open(rs,k)),v=O.map(k=>gs(rs,k)),lo=Math.min(...v),one=v.filter(x=>x-lo<.005).length===1;
  return `<tr><td>${name}</td>`+O.map((k,i)=>open(rs,k)?`<td>${tag(rs[0][1][k])}</td>`:`<td class="${ok&&one&&v[i]-lo<.005?"win":""}">${$(v[i])}${alt(v[i],ga(rs,k))}${Q[name]?`<i class="n">${Q[name][i]}</i>`:""}</td>`).join("")+"</tr>"}).join("")
- +`<tr class="t"><td>Total so far<span class="n">Carpet Den’s perimeter sealing still to be added. Home Depot looks about $266 short on quarter round material</span></td>${O.map(k=>`<td>${$(T[k])}${alt(T[k],A[k])}</td>`).join("")}</tr>`;
+ +`<tr class="t"><td>Total so far<span class="n">Carpet Den’s perimeter sealing still to be added</span></td>${O.map(k=>`<td>${$(T[k])}${alt(T[k],A[k])}</td>`).join("")}</tr>`;
 
 // Labor, materials and tax
 const L=[["Materials","Plank, trim, transitions, plastic, delivery",[3716.70,3754.24,3673.82],3250.33],
@@ -201,7 +201,7 @@ const pair=(el,l,r,intro)=>{
  h+=`<tr class="t"><td>Total so far</td><td>${$(T[l])}${alt(T[l],A[l])}</td><td>${$(T[r])}</td><td class="${cl(t)}">${d(t)}${alt(t,t2,d,cl(t2))}</td></tr>`;
  id(el).innerHTML=`<div class="in"><h2>${S[l]} and ${S[r]}</h2><p>${intro}</p><p class="key"><span class="${l}">◀ ${S[l]} costs more</span> &nbsp; <span class="${r}">${S[r]} costs more ▶</span></p>${b}<p class="mute" style="margin-top:20px">In the last column, black (+) means ${S[r]} costs less, and <span class="neg">red (−)</span> means it costs more. Work that’s pending or not quoted for either store is left out of the chart.${l==="lw"?" The chart is before Lowe’s rebate. Figures in parentheses are after it.":""}</p><div class="scroll"><table class="cmp"><thead><tr><th>Work</th><th class="${l}">${S[l]}</th><th class="${r}">${S[r]}</th><th>Saved with ${S[r]}</th></tr></thead><tbody>${h}</tbody></table></div></div>`;
 };
-pair("hc","hd","cd",`Carpet Den is <b>${$(T.hd-T.cd)}</b> cheaper so far. Home Depot’s total includes perimeter sealing, and Carpet Den’s price for it is still to come. Home Depot’s quote also looks about $266 short on quarter round material. Carpet Den saves on plank, installation, the moisture barrier and vinyl removal. Home Depot saves on quarter round, tear-out, moving and delivery. Plumbing is the same for both.`);
+pair("hc","hd","cd",`Carpet Den is <b>${$(T.hd-T.cd)}</b> cheaper so far. Home Depot’s total includes perimeter sealing, and Carpet Den’s price for it is still to come. Carpet Den saves on plank, installation, the moisture barrier and vinyl removal. Home Depot saves on quarter round, tear-out, moving and delivery. Plumbing is the same for both.`);
 pair("lc","lw","cd",`Up front, Lowe’s is only <b>${$(T.cd-T.lw)}</b> cheaper (${$(A.cd-A.lw)} after its rebate). Lowe’s total includes perimeter sealing tape, and Carpet Den’s price for sealing is still to come. Lowe’s saves on quarter round, moving and toilets, but costs much more for vinyl removal. Its plank costs a little more up front, and less after the rebate.`);
-pair("lh","lw","hd",`Up front, Lowe’s is <b>${$(T.hd-T.lw)}</b> cheaper (${$(A.hd-A.lw)} after its rebate). Both include perimeter sealing. Home Depot’s quote looks about $266 short on quarter round material. Lowe’s saves on plank, installation, the moisture barrier and toilets. Home Depot saves on vinyl removal, tear-out and quarter round.`);
+pair("lh","lw","hd",`Up front, Lowe’s is <b>${$(T.hd-T.lw)}</b> cheaper (${$(A.hd-A.lw)} after its rebate). Both include perimeter sealing. Lowe’s saves on plank, installation, the moisture barrier and toilets. Home Depot saves on vinyl removal, tear-out and quarter round.`);
 }</script></body></html>
